@@ -1,7 +1,7 @@
 # Hugo build output
 exampleSite/public/
 exampleSite/resources/
-exampleSite/.hugo_build.lock
+.hugo_build.lock
 resources/
 # demo build (scripts/build-demo.sh) — output plus the two partials it generates.
 # Narrowed to the exact files: ignoring all of exampleSite/layouts/ would hide any
