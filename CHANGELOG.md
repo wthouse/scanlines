@@ -5,7 +5,7 @@ All notable changes to the Scanlines theme are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.8] - 2026-12-09
 
 ### Fixed
 
@@ -428,7 +428,8 @@ developed in the open on `main` and this entry consolidates that history.
   to every downstream site. Sites create their own as documented.
 - Dead `layouts/page/` templates the 0.146 template system no longer resolves.
 
-[Unreleased]: https://github.com/wthouse/scanlines/compare/v1.0.7...HEAD
+[Unreleased]: https://github.com/wthouse/scanlines/compare/v1.0.8...HEAD
+[1.0.8]: https://github.com/wthouse/scanlines/compare/v1.0.7...v1.0.8
 [1.0.7]: https://github.com/wthouse/scanlines/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/wthouse/scanlines/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/wthouse/scanlines/compare/v1.0.4...v1.0.5
