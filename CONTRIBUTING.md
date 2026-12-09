@@ -15,11 +15,18 @@ opinionated — the guidelines below are short on purpose.
 ## Pull requests
 
 1. Fork the repo, create a branch off `main`.
-2. Install [Dart Sass](https://sass-lang.com/install/) (`npm install -g sass-embedded`
-   or equivalent) and make sure `sass` is on your `PATH`. Hugo's SCSS pipeline
-   here uses the `dartsass` transpiler, which shells out to that binary rather
-   than bundling one; without it on `PATH`, Hugo falls back to the deprecated
-   bundled libsass, which fails the no-warnings check below.
+2. **If you change anything under `assets/scss/`**, regenerate the compiled
+   stylesheet and commit it alongside your SCSS change:
+
+   ```bash
+   bash scripts/build-css.sh
+   ```
+
+   The theme serves `assets/css/scanlines.css`, not the SCSS — it's precompiled
+   so sites using the theme need nothing but Hugo (no Dart Sass, no extended
+   edition). The script runs a pinned Dart Sass through `npx`, so it needs
+   Node but nothing installed globally. CI fails if the committed CSS doesn't
+   match the SCSS. Never edit `scanlines.css` by hand.
 3. Test against `exampleSite/`:
 
    ```bash
@@ -99,8 +106,8 @@ Neither variable is required. `HUGO_VERSION` (default `0.164.0`) only picks
 which build the script downloads if the host's own Hugo isn't usable, and
 `BASE_URL` is only needed with a custom domain.
 
-The script checks that the available Hugo is *extended* and at least the
-version in `theme.toml`, downloading one if not — so it can't be tripped up
+The script checks that the available Hugo is at least the version in
+`theme.toml` (any edition), downloading one if not — so it can't be tripped up
 by whatever the build image happens to ship.
 
 Base URL falls back to `CF_PAGES_URL`, which Cloudflare sets per deployment,

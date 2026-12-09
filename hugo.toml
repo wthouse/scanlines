@@ -6,11 +6,11 @@
 # not currently surface the values — its builder runs `hugo config mounts --quiet`
 # (which omits hugoVersion) and sets ignoreConfig on theme imports.
 #
-# extended = true : the theme compiles SCSS with `toCSS`, which the standard
-#                   (non-extended) Hugo binary cannot do.
-# min             : layouts/_markup/ render hooks require the 0.146+ template system.
+# min : layouts/_markup/ render hooks require the 0.146+ template system.
+#
+# No `extended = true`: the theme ships precompiled CSS (scripts/build-css.sh),
+# so any edition works — and Hugo 0.170+ has no extended edition to require.
 
 [module]
   [module.hugoVersion]
-    extended = true
     min = "0.146.0"

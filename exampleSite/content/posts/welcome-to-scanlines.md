@@ -77,7 +77,7 @@ Despite the retro aesthetic, accessibility remains a priority:
 
 ## Getting Started
 
-Install the theme as a Hugo module (requires Hugo Extended and the Go toolchain):
+Install the theme as a Hugo module (requires Hugo 0.146+ and the Go toolchain):
 
 ```bash
 hugo mod init github.com/your-username/your-site

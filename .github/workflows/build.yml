@@ -32,22 +32,22 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Hugo (extended)
+      # The standard edition, deliberately: the theme ships precompiled CSS, so a
+      # site needs neither Hugo "extended" (gone as of 0.170 anyway) nor Dart
+      # Sass. Building on the plainest Hugo, with no sass on PATH, is what keeps
+      # that promise honest — a regression back to build-time SCSS fails here.
+      - name: Setup Hugo (standard edition)
         uses: peaceiris/actions-hugo@v3
         with:
           hugo-version: ${{ matrix.hugo-version }}
-          extended: true
+          extended: false
 
-      - name: Setup Node (for Dart Sass)
-        uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-
-      # Hugo's dartsass transpiler shells out to a Dart Sass binary rather than
-      # bundling one — install it so SCSS builds without the libsass
-      # deprecation warning the bundled fallback emits.
-      - name: Install Dart Sass
-        run: npm install -g sass-embedded
+      - name: Assert no Dart Sass on PATH
+        run: |
+          if command -v sass >/dev/null 2>&1; then
+            echo "::error::sass is on PATH, so these builds would not prove the theme works without it"
+            exit 1
+          fi
 
       - name: Build exampleSite, fail on any warning
         run: |
@@ -112,3 +112,19 @@ jobs:
             echo "::error::these URLs escape the /blog/ subpath:"; printf '%s\n' "$escaped"
             exit 1
           fi
+
+  # assets/css/scanlines.css is generated from assets/scss/ and committed (see
+  # scripts/build-css.sh). Fails if someone edits the SCSS without regenerating,
+  # or hand-edits the CSS — either way the two would silently disagree.
+  css-in-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node (for the pinned Dart Sass in build-css.sh)
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Committed CSS matches the SCSS
+        run: bash scripts/build-css.sh --check

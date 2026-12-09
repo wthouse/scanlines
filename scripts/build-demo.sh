@@ -87,18 +87,19 @@ BASE="${BASE%/}/"                   # exactly one trailing slash
 echo "==> base URL: $BASE"
 
 # ---------------------------------------------------------------------------
-# Hugo. Two requirements, and a host's preinstalled binary can fail either:
-#   * extended — the theme compiles SCSS with toCSS
-#   * >= MIN_HUGO — layouts/_markup/ render hooks need the 0.146 template system
-# A build image that ships an old extended binary would otherwise get past a
-# bare "is it extended?" check and fail later with a confusing template error.
+# Hugo. One requirement: >= MIN_HUGO, because layouts/_markup/ render hooks
+# need the 0.146 template system. A build image that ships an old binary would
+# otherwise fail later with a confusing template error.
+#
+# Any edition will do. The theme ships precompiled CSS (scripts/build-css.sh),
+# so neither "extended" nor Dart Sass is needed — and Hugo 0.170+ has no
+# extended edition to ask for.
 # ---------------------------------------------------------------------------
 MIN_HUGO="0.146.0"                  # keep in sync with theme.toml min_version
 
-usable_hugo() {                     # usable_hugo <path> -> 0 if extended and new enough
+usable_hugo() {                     # usable_hugo <path> -> 0 if new enough
   local bin="$1" v
   [ -x "$bin" ] || return 1
-  "$bin" version 2>/dev/null | grep -q extended || return 1
   v="$("$bin" version 2>/dev/null | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' | head -1 | tr -d v)"
   [ -n "$v" ] || return 1
   [ "$(printf '%s\n%s\n' "$MIN_HUGO" "$v" | sort -V | head -1)" = "$MIN_HUGO" ]
@@ -110,31 +111,19 @@ if usable_hugo "$HUGO_BIN"; then
 else
   if [ -n "$HUGO_BIN" ]; then
     echo "==> Hugo on PATH is unusable ($("$HUGO_BIN" version 2>&1 | head -1))"
-    echo "    need extended, >= $MIN_HUGO"
+    echo "    need >= $MIN_HUGO"
   else
     echo "==> no Hugo on PATH"
   fi
-  echo "==> downloading Hugo v${HUGO_VERSION} extended"
+  echo "==> downloading Hugo v${HUGO_VERSION}"
   tmp="$(mktemp -d)"
-  url="https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.tar.gz"
+  url="https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
   curl -fsSL "$url" -o "$tmp/hugo.tar.gz"
   tar -xzf "$tmp/hugo.tar.gz" -C "$tmp" hugo
   HUGO_BIN="$tmp/hugo"
   usable_hugo "$HUGO_BIN" || { echo "ERROR: downloaded Hugo is still unusable" >&2; exit 1; }
 fi
 "$HUGO_BIN" version
-
-# ---------------------------------------------------------------------------
-# Dart Sass. Hugo's SCSS pipeline here uses the dartsass transpiler, which
-# shells out to a `sass` binary rather than bundling one. Without it on PATH,
-# Hugo falls back to the deprecated bundled libsass, which trips the
-# warnings-are-errors check in build() below.
-# ---------------------------------------------------------------------------
-if ! command -v sass >/dev/null 2>&1; then
-  echo "==> no Dart Sass on PATH, installing sass-embedded"
-  npm install --global sass-embedded
-fi
-sass --version
 
 # ---------------------------------------------------------------------------
 # Scheme switcher, injected through the theme's own documented extension hooks.

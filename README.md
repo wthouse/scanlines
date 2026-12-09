@@ -47,7 +47,7 @@ Add to your `hugo.toml`:
 ```
 
 ```bash
-# Download/update the theme and start the server (requires hugo-extended)
+# Download/update the theme and start the server
 hugo mod get -u
 hugo server
 ```
@@ -67,7 +67,8 @@ hugo server
 
 ## Requirements
 
-- **Hugo Extended** v0.146.0 or later (SCSS processing; render hooks use the 0.146+ template system)
+- **Hugo** v0.146.0 or later, any edition (render hooks use the 0.146+ template
+  system). Extended isn't needed: the stylesheet ships precompiled.
 - **Go** 1.18+ — only for the Hugo Modules install shown above. The submodule,
   clone and ZIP methods in [INSTALLATION.md](INSTALLATION.md) need nothing but Git.
 - No other build tools, package managers or CDN requests
