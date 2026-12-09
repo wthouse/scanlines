@@ -4,9 +4,12 @@ This guide covers how to install and set up the Scanlines Hugo theme.
 
 ## Prerequisites
 
-### Hugo Extended
+### Hugo
 
-This theme requires **Hugo Extended** (not the standard Hugo build) because it uses SCSS/Sass for styling.
+This theme requires **Hugo v0.146.0 or later**. Any edition works — standard or
+extended. The theme ships its stylesheet precompiled, so you don't need Dart
+Sass, Node or any other build tool. (Hugo 0.170 and later no longer publish a
+separate extended edition anyway.)
 
 #### Check Your Installation
 
@@ -14,35 +17,28 @@ This theme requires **Hugo Extended** (not the standard Hugo build) because it u
 hugo version
 ```
 
-Look for `+extended` in the output (v0.146.0 or later required):
+The version should be v0.146.0 or later:
 ```
-hugo v0.146.0+extended linux/amd64 BuildDate=...
+hugo v0.172.0 linux/amd64 BuildDate=...
 ```
 
-#### Installing Hugo Extended
+#### Installing Hugo
 
 **macOS (Homebrew):**
 ```bash
 brew install hugo
 ```
 
-**Windows (Chocolatey):**
+**Windows (winget):**
 ```bash
-choco install hugo-extended
+winget install Hugo.Hugo
 ```
 
-**Windows (Scoop):**
-```bash
-scoop install hugo-extended
-```
-
-**Linux (Snap):**
-```bash
-snap install hugo --channel=extended
-```
+**Linux:** your distribution's package is often too old — check its version, or
+download a release archive instead.
 
 **From Releases:**
-Download the `extended` version from [Hugo Releases](https://github.com/gohugoio/hugo/releases).
+Download the archive for your platform from [Hugo Releases](https://github.com/gohugoio/hugo/releases).
 
 ## Installation Methods
 
@@ -433,10 +429,13 @@ Create `layouts/partials/custom_footer.html`:
 
 ## Troubleshooting
 
-### "TOCSS: failed to transform" Error
+### "TOCSS" or "Dart Sass not found" Error
 
-You're using standard Hugo instead of Hugo Extended.
-Install Hugo Extended version.
+You're on an older version of the theme that compiled SCSS during your site's
+build. v1.0.7 in particular needed a separate Dart Sass install and fails with
+`TOCSS-DART: ... Dart Sass not found` without one. Update the theme (see
+[Updating the Theme](#updating-the-theme)) — current versions ship precompiled CSS and need nothing
+beyond Hugo itself.
 
 ### Fonts Not Loading
 
@@ -458,7 +457,7 @@ missing, that's the cause (it's also off by default: set `effects.flicker = true
 
 ### Build Errors
 
-1. Ensure Hugo Extended v0.146.0+
+1. Ensure Hugo v0.146.0+ (`hugo version`)
 2. Run `hugo --cleanDestinationDir`
 3. Check for TOML syntax errors
 
@@ -522,8 +521,9 @@ git pull origin main
 The theme is static output with no build step of its own — any Hugo host works.
 Two things matter everywhere:
 
-- **Use the extended Hugo binary, v0.146.0 or later.** Most hosts default to an
-  older, non-extended build, which fails with `TOCSS: failed to transform`.
+- **Use Hugo v0.146.0 or later.** Most hosts default to an older Hugo, which
+  fails on the theme's render hooks — pin a version (examples below). Any
+  edition works; extended isn't needed.
 - **`baseURL` must match the final URL**, including any subpath.
 
 ### GitHub Pages
@@ -549,8 +549,7 @@ jobs:
           submodules: recursive   # needed if the theme is a submodule
       - uses: peaceiris/actions-hugo@v3
         with:
-          hugo-version: '0.146.0'
-          extended: true
+          hugo-version: '0.146.0'   # or newer
       - run: hugo --minify
       - uses: peaceiris/actions-gh-pages@v4
         with:
@@ -561,14 +560,14 @@ jobs:
 ### Cloudflare Pages / Netlify
 
 Set the build command to `hugo --minify`, the output directory to `public`, and
-add an environment variable pinning an extended Hugo:
+add an environment variable pinning a recent Hugo:
 
 ```
 HUGO_VERSION = 0.146.0
 ```
 
-Both platforms read `HUGO_VERSION` and install the extended build. Without the
-pin they fall back to an old default and the SCSS pipeline fails.
+Both platforms read `HUGO_VERSION`. Without the pin they fall back to an old
+default Hugo that predates the theme's 0.146 floor, and the build fails.
 
 **Preview deployments:** both hosts build every branch or pull request at a
 throwaway URL, but your `baseURL` still points at production, so absolute URLs

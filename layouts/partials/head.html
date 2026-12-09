@@ -21,9 +21,12 @@
 <link rel="preload" href="{{ "fonts/Glass_TTY_VT220.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
 {{- end -}}
 
-{{- /* Process SCSS with Hugo Pipes */ -}}
-{{- $options := dict "targetPath" "css/main.css" "outputStyle" "compressed" "transpiler" "dartsass" -}}
-{{- $style := resources.Get "scss/main.scss" | toCSS $options -}}
+{{- /* Theme stylesheet. Precompiled from assets/scss/ by scripts/build-css.sh
+       and committed, so a site needs no Dart Sass (and no "extended" Hugo) to
+       build — see that script for why. Published at css/main.css, the path
+       the old toCSS pipeline used, so the URL doesn't change for anyone
+       pointing a CSP or preload at it. */ -}}
+{{- $style := resources.Get "css/scanlines.css" | resources.Copy "css/main.css" -}}
 {{- if hugo.IsProduction -}}
   {{- $style = $style | minify | fingerprint -}}
 {{- end -}}

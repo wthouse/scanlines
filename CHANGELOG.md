@@ -5,6 +5,37 @@ All notable changes to the Scanlines theme are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **Sites no longer need Dart Sass to build.** v1.0.7 switched the theme's
+  SCSS pipeline to Hugo's `dartsass` transpiler, which shells out to a
+  separately installed `sass` binary. CI and the demo script installed one,
+  but nothing told theme *users* to — so any site that updated to v1.0.7 on a
+  host without Dart Sass (most Netlify / Cloudflare Pages / GitHub Pages
+  setups) failed with `TOCSS-DART: ... Dart Sass not found`. The SCSS reads
+  no site configuration, so every site was compiling identical CSS anyway:
+  the theme now ships it precompiled as `assets/css/scanlines.css`, generated
+  by the new `scripts/build-css.sh` with a pinned Dart Sass. The page markup
+  and the stylesheet's public path (`css/main.css`) are unchanged.
+
+### Changed
+
+- **Hugo "extended" is no longer required.** With no build-time SCSS, any
+  Hugo edition >= 0.146.0 works — which matters because Hugo 0.170 dropped
+  the extended edition altogether. Removed `extended = true` from
+  `[module.hugoVersion]`, and updated `README.md`, `INSTALLATION.md` and
+  `CONTRIBUTING.md` (install instructions, deployment examples,
+  troubleshooting) to match.
+- **CI builds on the standard Hugo edition with no Dart Sass on `PATH`**, at
+  both the 0.146.0 floor and latest, so a regression back to build-time SCSS
+  fails CI. A new `css-in-sync` job fails if `assets/css/scanlines.css` drifts
+  from `assets/scss/`.
+- `scripts/build-demo.sh` no longer requires or downloads the extended
+  edition, and no longer installs Dart Sass.
+- CI: bumped `actions/setup-node` from v4 to v7.
+
 ## [1.0.7] - 2026-11-03
 
 ### Fixed
@@ -397,7 +428,9 @@ developed in the open on `main` and this entry consolidates that history.
   to every downstream site. Sites create their own as documented.
 - Dead `layouts/page/` templates the 0.146 template system no longer resolves.
 
-[Unreleased]: https://github.com/wthouse/scanlines/compare/v1.0.5...HEAD
+[Unreleased]: https://github.com/wthouse/scanlines/compare/v1.0.7...HEAD
+[1.0.7]: https://github.com/wthouse/scanlines/compare/v1.0.6...v1.0.7
+[1.0.6]: https://github.com/wthouse/scanlines/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/wthouse/scanlines/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/wthouse/scanlines/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/wthouse/scanlines/compare/v1.0.2...v1.0.3
